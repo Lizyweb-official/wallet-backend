@@ -74,6 +74,30 @@ class AuthTest extends TestCase
         $this->assertDatabaseHas('otps', ['phone' => '9123456780', 'purpose' => 'login']);
     }
 
+    public function test_otp_test_mode_accepts_fixed_code_for_register_and_login(): void
+    {
+        config(['wallet.otp.test_mode' => true, 'wallet.otp.test_code' => '123456']);
+
+        $this->postJson('/api/v1/auth/register', ['name' => 'Test User', 'phone' => '9876543299', 'nationality' => 'India'])
+            ->assertOk();
+
+        $this->postJson('/api/v1/auth/verify-otp', [
+            'phone' => '9876543299',
+            'otp' => '123456',
+            'purpose' => 'registration',
+        ])->assertOk();
+
+        User::factory()->create(['phone' => '9123456799']);
+
+        $this->postJson('/api/v1/auth/login', ['phone' => '9123456799'])->assertOk();
+
+        $this->postJson('/api/v1/auth/verify-otp', [
+            'phone' => '9123456799',
+            'otp' => '123456',
+            'purpose' => 'login',
+        ])->assertOk();
+    }
+
     public function test_forgot_pin_and_reset_pin_flow(): void
     {
         $user = User::factory()->withPin('111111')->create(['phone' => '9123456781']);

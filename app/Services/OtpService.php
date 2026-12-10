@@ -21,10 +21,12 @@ class OtpService
 
         $this->otps->invalidatePrevious($phone, $purpose);
 
-        $code = (string) random_int(
-            (int) str_pad('1', config('wallet.otp.length'), '0'),
-            (int) str_pad('9', config('wallet.otp.length'), '9')
-        );
+        $code = $this->usesTestCode($purpose)
+            ? (string) config('wallet.otp.test_code')
+            : (string) random_int(
+                (int) str_pad('1', config('wallet.otp.length'), '0'),
+                (int) str_pad('9', config('wallet.otp.length'), '9')
+            );
 
         $otp = $this->otps->create([
             'phone' => $phone,
@@ -72,6 +74,16 @@ class OtpService
         $otp->update(['consumed_at' => now()]);
 
         return $otp;
+    }
+
+    /**
+     * OTP testing mode: when OTP_TEST_MODE is enabled, login and registration
+     * OTPs use the fixed OTP_TEST_CODE (default 123456) instead of a random code.
+     */
+    protected function usesTestCode(OtpPurpose $purpose): bool
+    {
+        return config('wallet.otp.test_mode')
+            && in_array($purpose, [OtpPurpose::Registration, OtpPurpose::Login], true);
     }
 
     protected function guardResendCooldown(string $phone, OtpPurpose $purpose): void
