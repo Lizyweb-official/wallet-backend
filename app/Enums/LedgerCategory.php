@@ -12,6 +12,7 @@ enum LedgerCategory: string
     case WalletToAccount = 'wallet_to_account';
     case Reward = 'reward';
     case ReferralBonus = 'referral_bonus';
+    case RechargeCashIn = 'recharge_cash_in';
     case Refund = 'refund';
     case Fee = 'fee';
     case Adjustment = 'adjustment';

@@ -2,6 +2,8 @@
 
 namespace Tests\Feature;
 
+use App\Models\RechargeCenter;
+use App\Models\RechargeCollection;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Laravel\Sanctum\Sanctum;
@@ -54,6 +56,35 @@ class AdminTest extends TestCase
         $this->assertEquals(100, $response->json('data.wallets.total_wallet_balance'));
         $this->assertEquals(900, $response->json('data.wallets.total_account_balance'));
         $this->assertEquals(1000, $response->json('data.wallets.total_balance'));
+    }
+
+    public function test_dashboard_total_balance_includes_cash_collected_from_recharge_centers(): void
+    {
+        $user = User::factory()->create();
+        $user->wallet->update(['balance' => 100]);
+
+        // Cash physically collected back from a recharge center never
+        // touches Wallet/Account - it's still platform money and must be
+        // added on top of those buckets.
+        $center = RechargeCenter::create([
+            'name' => 'Test Center',
+            'username' => 'test-center',
+            'password' => 'secret',
+            'status' => 'active',
+            'total_recharged' => 500,
+            'total_collected' => 500,
+        ]);
+        RechargeCollection::create([
+            'recharge_center_id' => $center->id,
+            'collected_by_id' => $this->makeAdmin()->id,
+            'amount' => 500,
+        ]);
+
+        Sanctum::actingAs($this->makeAdmin());
+
+        $response = $this->getJson('/api/v1/admin/dashboard')->assertOk();
+        $this->assertEquals(500, $response->json('data.wallets.total_center_collected'));
+        $this->assertEquals(600, $response->json('data.wallets.total_balance'));
     }
 
     public function test_dashboard_reports_fees_collected_from_successful_transfers_only(): void

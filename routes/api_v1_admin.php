@@ -5,6 +5,7 @@ use App\Http\Controllers\Api\V1\Admin\BankAccountController;
 use App\Http\Controllers\Api\V1\Admin\DashboardController;
 use App\Http\Controllers\Api\V1\Admin\LogController;
 use App\Http\Controllers\Api\V1\Admin\NotificationController;
+use App\Http\Controllers\Api\V1\Admin\RechargeCenterController;
 use App\Http\Controllers\Api\V1\Admin\ReportController;
 use App\Http\Controllers\Api\V1\Admin\RewardController;
 use App\Http\Controllers\Api\V1\Admin\RoleController;
@@ -67,6 +68,17 @@ Route::middleware(['auth:sanctum', 'admin'])->prefix('admin')->name('admin.')->g
     Route::prefix('banks')->name('banks.')->group(function () {
         Route::get('/', [BankAccountController::class, 'index'])->name('index');
         Route::post('{bankAccount}/verify', [BankAccountController::class, 'verify'])->name('verify');
+    });
+
+    Route::prefix('recharge-centers')->name('recharge-centers.')->group(function () {
+        Route::get('/', [RechargeCenterController::class, 'index'])->name('index');
+        Route::post('/', [RechargeCenterController::class, 'store'])->name('store');
+        Route::get('{rechargeCenter}', [RechargeCenterController::class, 'show'])->name('show');
+        Route::get('{rechargeCenter}/history', [RechargeCenterController::class, 'history'])->name('history');
+        Route::get('{rechargeCenter}/collections', [RechargeCenterController::class, 'collections'])->name('collections');
+        Route::put('{rechargeCenter}/status', [RechargeCenterController::class, 'updateStatus'])->name('status');
+        Route::put('{rechargeCenter}/password', [RechargeCenterController::class, 'resetPassword'])->name('password');
+        Route::post('{rechargeCenter}/collect', [RechargeCenterController::class, 'collect'])->name('collect');
     });
 
     Route::get('reports/transactions-summary', [ReportController::class, 'transactionsSummary'])->name('reports.transactions-summary');

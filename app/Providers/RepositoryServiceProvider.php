@@ -8,6 +8,9 @@ use App\Repositories\Contracts\BankAccountRepositoryInterface;
 use App\Repositories\Contracts\DeviceRepositoryInterface;
 use App\Repositories\Contracts\IdentityVerificationRepositoryInterface;
 use App\Repositories\Contracts\OtpRepositoryInterface;
+use App\Repositories\Contracts\RechargeCenterRepositoryInterface;
+use App\Repositories\Contracts\RechargeCollectionRepositoryInterface;
+use App\Repositories\Contracts\RechargeTransactionRepositoryInterface;
 use App\Repositories\Contracts\ReferralRepositoryInterface;
 use App\Repositories\Contracts\ScratchCardRepositoryInterface;
 use App\Repositories\Contracts\TransferRepositoryInterface;
@@ -21,6 +24,9 @@ use App\Repositories\Eloquent\BankAccountRepository;
 use App\Repositories\Eloquent\DeviceRepository;
 use App\Repositories\Eloquent\IdentityVerificationRepository;
 use App\Repositories\Eloquent\OtpRepository;
+use App\Repositories\Eloquent\RechargeCenterRepository;
+use App\Repositories\Eloquent\RechargeCollectionRepository;
+use App\Repositories\Eloquent\RechargeTransactionRepository;
 use App\Repositories\Eloquent\ReferralRepository;
 use App\Repositories\Eloquent\ScratchCardRepository;
 use App\Repositories\Eloquent\TransferRepository;
@@ -50,6 +56,9 @@ class RepositoryServiceProvider extends ServiceProvider
         TransferRepositoryInterface::class => TransferRepository::class,
         ScratchCardRepositoryInterface::class => ScratchCardRepository::class,
         ReferralRepositoryInterface::class => ReferralRepository::class,
+        RechargeCenterRepositoryInterface::class => RechargeCenterRepository::class,
+        RechargeTransactionRepositoryInterface::class => RechargeTransactionRepository::class,
+        RechargeCollectionRepositoryInterface::class => RechargeCollectionRepository::class,
         IdentityVerificationRepositoryInterface::class => IdentityVerificationRepository::class,
         VirtualCardRepositoryInterface::class => VirtualCardRepository::class,
     ];

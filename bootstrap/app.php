@@ -22,6 +22,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             'pin' => \App\Http\Middleware\VerifyPin::class,
             'admin' => \App\Http\Middleware\EnsureUserIsAdmin::class,
+            'recharge' => \App\Http\Middleware\EnsureUserIsRechargeOperator::class,
             'auth' => \App\Http\Middleware\Authenticate::class,
         ]);
 
