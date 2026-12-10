@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\Account;
 use App\Models\IdentityVerification;
+use App\Models\RechargeCollection;
 use App\Models\ScratchCard;
 use App\Models\Transfer;
 use App\Models\User;
@@ -25,11 +26,16 @@ class AdminDashboardService
                 // spendable pocket — nearly all incoming money (transfers,
                 // admin credits) lands in Account instead, so the platform
                 // total shown to admins must include both buckets or it
-                // reads as far too low.
-                'total_balance' => (float) Wallet::sum('balance') + (float) Account::sum('balance'),
+                // reads as far too low. Cash physically collected back from
+                // recharge centers is also platform money — it never passes
+                // through Wallet/Account, so it has to be added on top or
+                // the total undercounts it.
+                'total_balance' => (float) Wallet::sum('balance') + (float) Account::sum('balance')
+                    + (float) RechargeCollection::sum('amount'),
                 'total_frozen' => (float) Wallet::sum('frozen_balance') + (float) Account::sum('frozen_balance'),
                 'total_wallet_balance' => (float) Wallet::sum('balance'),
                 'total_account_balance' => (float) Account::sum('balance'),
+                'total_center_collected' => (float) RechargeCollection::sum('amount'),
                 'active' => Wallet::where('status', 'active')->count(),
                 'frozen' => Wallet::where('status', 'frozen')->count(),
             ],

@@ -122,3 +122,4 @@ Route::middleware('auth:sanctum')->group(function () {
 });
 
 require __DIR__.'/api_v1_admin.php';
+require __DIR__.'/api_v1_recharge.php';
